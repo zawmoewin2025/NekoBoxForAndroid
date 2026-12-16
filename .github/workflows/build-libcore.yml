@@ -39,22 +39,18 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-go@v5
         with:
-          go-version: ^1.25
+          go-version: "1.23"
 
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
-        env:
-          GODEBUG: gotypesalias=0
-          GOTOOLCHAIN: local
         run: |
           chmod +x run
           GOPATH="$(go env GOPATH)"
           mkdir -p "$GOPATH/bin"
           export PATH="$GOPATH/bin:$PATH"
 
-          ./run lib core || true
-
-          if [ -d "libcore/gomobile" ] && [ ! -x "$GOPATH/bin/gomobile-matsuri" ]; then
+          if [ -f "libcore/gomobile/go.mod" ]; then
+            sed -i '/gotypesalias/d' libcore/gomobile/go.mod
             (
               cd libcore/gomobile
               go mod tidy || true
@@ -80,3 +76,4 @@ jobs:
           name: libcore-aar
           path: app/libs/libcore.aar
           retention-days: 14
+          
